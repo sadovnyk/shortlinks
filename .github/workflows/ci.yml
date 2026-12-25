@@ -1,0 +1,23 @@
+name: My-first-pipeline
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.13
+
+      - name: Install requirements
+        run: pip install -r requirements-dev.txt
+
+      - name: Tests
+        run: pytest tests/unit
