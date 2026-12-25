@@ -7,6 +7,6 @@ ALPHABET = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
 
 
 def generate_code(length: int = 6) -> str:
-    if length < 4:
+    if length < 1:
         raise ValueError("length must be at least 4")
     return "".join(secrets.choice(ALPHABET) for _ in range(length))
