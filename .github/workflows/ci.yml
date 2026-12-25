@@ -1,8 +1,8 @@
-name: My-first-pipeline
+name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/test]
   pull_request:
 
 permissions:
@@ -53,7 +53,15 @@ jobs:
           POSTGRES_PASSWORD: app
           POSTGRES_DB: shortlinks
         ports:
-          - "127.0.0.1:5432:5432"
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d shortlinks"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://app:app@localhost:5432/shortlinks
 
     steps:
       - name: git clone
