@@ -1,0 +1,15 @@
+.env
+.release
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+report.xml
+# Приватні ключі ніколи не потрапляють у репозиторій
+*_deploy
+*.pem
+PLAN.md
+README.md
