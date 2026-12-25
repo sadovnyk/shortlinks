@@ -1,6 +1,9 @@
 name: My-first-pipeline
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -14,10 +17,65 @@ jobs:
       - name: Python
         uses: actions/setup-python@v7
         with:
-          python-version: 3.13
+          python-version: "3.13"
 
       - name: Install requirements
         run: pip install -r requirements-dev.txt
 
       - name: Tests
         run: pytest tests/unit
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install requirements
+        run: pip install -r requirements-dev.txt
+
+      - name: Linter
+        run: |
+          ruff check .
+          ruff format --check .
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: [lint, unit]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: shortlinks
+        ports:
+          - "127.0.0.1:5432:5432"
+
+    steps:
+      - name: git clone
+        uses: actions/checkout@v6
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install requirements
+        run: pip install -r requirements-dev.txt
+
+      - name: alembic upgrade
+        run: alembic upgrade head
+
+      - name: alembic check
+        run: alembic check
+
+      - name: Tests
+        run: pytest tests/integration
+
+
+
+
