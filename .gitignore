@@ -1,5 +1,6 @@
 .env
 .release
+.idea/
 .venv/
 __pycache__/
 .pytest_cache/
