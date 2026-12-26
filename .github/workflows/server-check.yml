@@ -1,0 +1,36 @@
+name: Server Check
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  check:
+    if: ${{ github.ref_name == 'main'}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Connecting to TailScale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: ${{ secrets.SSH_HOST }}
+
+      - name: Configure SSH
+        env:
+          ssh_known_hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh/ && chmod 700 ~/.ssh/
+          echo "$ssh_known_hosts" > ~/.ssh/known_hosts
+          echo "$ssh_private_key" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+
+      - name: Connect Server
+        env:
+          ssh_host: ${{ secrets.SSH_HOST }}
+          ssh_user: ${{ secrets.SSH_USER }}
+
+        run: ssh "$ssh_user"@"$ssh_host" "docker version"
