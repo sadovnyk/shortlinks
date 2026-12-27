@@ -140,11 +140,11 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          pull: ${{ github.ref_name == 'main'}}
+          push: ${{ github.ref_name == 'main'}}
           tags: ${{ steps.name.outputs.name }}
           build-args: APP_VERSION=${{ github.sha }}
           cache-from: type=gha
-          cache-to: type=gha, mode=max
+          cache-to: type=gha,mode=max
 
   ci-ok:
     if: ${{ always() }}
