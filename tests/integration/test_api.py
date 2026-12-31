@@ -37,3 +37,14 @@ def test_unknown_code_returns_404(client):
 
 def test_invalid_url_is_rejected(client):
     assert client.post("/links", json={"url": "not-a-url"}).status_code == 422
+
+def test_link_with_author(client):
+    created = client.post("/links", json={"url": URL, "author": "Taras"})
+    assert created.status_code == 201
+    assert created.json()["author"] == "Taras"
+
+
+def test_link_without_author(client):
+    created = client.post("/links", json={"url": URL})
+    assert created.status_code == 201
+    assert created.json()["author"] is None
