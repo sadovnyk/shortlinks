@@ -17,6 +17,7 @@ USER appuser
 
 # CI передає сюди SHA коміту, а /health його показує
 ARG APP_VERSION=dev
+LABEL app=shortlinks
 ENV APP_VERSION=$APP_VERSION
 
 EXPOSE 8000
