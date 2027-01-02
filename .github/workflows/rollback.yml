@@ -1,0 +1,61 @@
+name: rollback
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options:
+          - staging
+          - production
+        required: true
+      sha:
+        description: full SHA of the commit
+        required: true
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    concurrency: deploy-${{ inputs.environment }}
+    environment: ${{ inputs.environment }}
+    permissions:
+      packages: read
+      id-token: write
+    if: ${{ github.ref_name == 'main'}}
+    steps:
+      - name: Check SHA
+        env:
+          SHA: ${{ inputs.sha }}
+        run: '[[ "$SHA" =~ ^[0-9a-f]{40}$ ]]'
+
+      - name: Connecting to TailScale
+        timeout-minutes: 5
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: ${{ secrets.SSH_HOST }}
+
+      - name: Configure SSH
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          mkdir -p ~/.ssh/ && chmod 700 ~/.ssh/
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf 'Host server\n  HostName %s\n  User %s\n' \
+            "$SSH_HOST" "$SSH_USER" > ~/.ssh/config
+
+      - name: Login
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | ssh server "docker login ghcr.io -u ${{ github.actor }}  --password-stdin"
+
+      - name: Rollback
+        env:
+          SHA: ${{ inputs.sha }}
+        run: | 
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$SHA"
+          ssh server "cd ~/shortlinks/${{ inputs.environment }}/ && chmod +x deploy.sh && MIGRATE=0 ./deploy.sh $IMAGE"
