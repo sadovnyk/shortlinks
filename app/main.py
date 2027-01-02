@@ -29,7 +29,7 @@ def health(session: SessionDep) -> dict[str, str]:
 
 @app.post("/links", response_model=LinkRead, status_code=201)
 def create_link(payload: LinkCreate, session: SessionDep) -> Link:
-    link = Link(code=generate_code(), url=str(payload.url))
+    link = Link(code=generate_code(), url=str(payload.url), author=payload.author)
     session.add(link)
     session.commit()
     session.refresh(link)

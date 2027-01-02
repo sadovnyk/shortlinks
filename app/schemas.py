@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, HttpUrl
 
 class LinkCreate(BaseModel):
     url: HttpUrl
+    author: str | None = None
 
 
 class LinkRead(BaseModel):
@@ -14,3 +15,4 @@ class LinkRead(BaseModel):
     url: str
     clicks: int
     created_at: datetime
+    author: str | None = None
