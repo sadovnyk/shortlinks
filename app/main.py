@@ -50,7 +50,7 @@ def follow_link(code: str, session: SessionDep) -> RedirectResponse:
     url = session.scalar(
         update(Link)
         .where(Link.code == code)
-        .values(clicks=Link.clicks + 2)
+        .values(clicks=Link.clicks + 1)
         .returning(Link.url)
     )
     if url is None:
